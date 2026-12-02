@@ -84,6 +84,26 @@
   </button>
 
   <div id="studentsList"></div>
+  
+<hr>
+<h3>Reset Student Exam Attempt</h3>
+
+<label>Select Student</label>
+<select id="resetStudentSelect" required>
+  <option value="">Select Student</option>
+</select>
+
+<label>Select Exam</label>
+<select id="resetExamSelect" required>
+  <option value="">Select Exam</option>
+</select>
+
+<button onclick="resetExamAttempt()">
+  Reset Exam Attempt
+</button>
+
+<p id="resetAttemptMessage"></p>
+
 </div>
   <div class="card">
   <h3>Exam Management</h3>
