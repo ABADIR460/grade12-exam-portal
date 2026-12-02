@@ -348,6 +348,7 @@ console.log("Student results:", studentResults);
 });
 // Start Server
 // Submit Exam Results
+
 app.post("/api/exams/:id/submit", async (req, res) => {
   try {
     const auth = req.headers.authorization;
@@ -366,6 +367,23 @@ app.post("/api/exams/:id/submit", async (req, res) => {
       return res.status(400).json({ message: "Invalid answers" });
     }
 
+    // Check whether student has already submitted
+    const { data: existingResult, error: checkError } = await db
+      .from("results")
+      .select("id")
+      .eq("student_id", decoded.id)
+      .eq("exam_id", examId)
+      .maybeSingle();
+
+    if (checkError) throw checkError;
+
+    if (existingResult) {
+      return res.status(409).json({
+        message: "You have already submitted this exam. Only one attempt is allowed."
+      });
+    }
+
+    // Load exam questions
     const { data: questions, error: questionError } = await db
       .from("questions")
       .select("id, correct_answer, marks")
@@ -377,7 +395,8 @@ app.post("/api/exams/:id/submit", async (req, res) => {
     let totalMarks = 0;
 
     questions.forEach(question => {
-      totalMarks += question.marks || 1;
+      const marks = question.marks || 1;
+      totalMarks += marks;
 
       const studentAnswer = answers.find(
         a => a.question_id === question.id
@@ -387,10 +406,11 @@ app.post("/api/exams/:id/submit", async (req, res) => {
         studentAnswer &&
         studentAnswer.answer === question.correct_answer
       ) {
-        score += question.marks || 1;
+        score += marks;
       }
     });
 
+    // Save result
     const { error: saveError } = await db
       .from("results")
       .insert({
@@ -401,7 +421,15 @@ app.post("/api/exams/:id/submit", async (req, res) => {
         answers
       });
 
-    if (saveError) throw saveError;
+    if (saveError) {
+      if (saveError.code === "23505") {
+        return res.status(409).json({
+          message: "You have already submitted this exam. Only one attempt is allowed."
+        });
+      }
+
+      throw saveError;
+    }
 
     res.json({
       message: "Exam submitted successfully",
@@ -411,9 +439,12 @@ app.post("/api/exams/:id/submit", async (req, res) => {
 
   } catch (error) {
     console.error("Submit exam error:", error);
-    res.status(500).json({ message: "Could not submit exam" });
+    res.status(500).json({
+      message: "Could not submit exam"
+    });
   }
-});// Admin Login
+});
+// Admin Login
 app.post("/api/admin/login", async (req, res) => {
   try {
     const { username, password } = req.body;
