@@ -1147,3 +1147,47 @@ async function deleteExam(examId) {
     alert(error.message);
   }
 }
+async function resetExamAttempt() {
+  const studentSelect = document.getElementById("resetStudentSelect");
+  const examSelect = document.getElementById("resetExamSelect");
+  const message = document.getElementById("resetAttemptMessage");
+
+  const studentId = studentSelect.value;
+  const examId = examSelect.value;
+
+  if (!studentId || !examId) {
+    message.textContent = "Please select a student and an exam.";
+    return;
+  }
+
+  const studentName = studentSelect.options[studentSelect.selectedIndex].text;
+  const examName = examSelect.options[examSelect.selectedIndex].text;
+
+  if (!confirm(`Reset attempt for ${studentName} in ${examName}?`)) {
+    return;
+  }
+
+  message.textContent = "Resetting...";
+
+  try {
+    const response = await fetch(
+      API + `/api/admin/students/${studentId}/exams/${examId}/reset`,
+      {
+        method: "DELETE",
+        headers: {
+          "Authorization": "Bearer " + adminToken
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Reset failed.");
+    }
+
+    message.textContent = data.message;
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
