@@ -212,9 +212,13 @@ const multiQuestionExam =
   document.getElementById("multiQuestionExam");
    const manageQuestionExam =
   document.getElementById("manageQuestionExam"); 
+   const resetExamSelect =
+  document.getElementById("resetExamSelect"); 
 examSelect.innerHTML =
   '<option value="">Select Exam</option>';
 manageQuestionExam.innerHTML =
+  '<option value="">Select Exam</option>';
+    resetExamSelect.innerHTML =
   '<option value="">Select Exam</option>';
 bulkExamSelect.innerHTML =
   '<option value="">Select Exam</option>';
@@ -243,6 +247,10 @@ multiQuestionExam.appendChild(multiOption);
 manageOption.value = exam.id;
 manageOption.textContent = exam.title;
 manageQuestionExam.appendChild(manageOption);
+      const resetOption = document.createElement("option");
+resetOption.value = exam.id;
+resetOption.textContent = exam.title;
+resetExamSelect.appendChild(resetOption);
       const card = document.createElement("div");
       card.className = "card";
 
