@@ -1353,6 +1353,51 @@ app.delete("/api/admin/exams/:id", async (req, res) => {
     });
   }
 });
+
+app.delete("/api/admin/students/:studentId/exams/:examId/reset", async (req, res) => {
+  try {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const token = auth.split(" ")[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (decoded.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const { studentId, examId } = req.params;
+
+    const { data, error } = await db
+      .from("results")
+      .delete()
+      .eq("student_id", studentId)
+      .eq("exam_id", examId)
+      .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      return res.status(404).json({
+        message: "No exam attempt found for this student."
+      });
+    }
+
+    res.json({
+      message: "Student exam attempt reset successfully."
+    });
+
+  } catch (error) {
+    console.error("Reset attempt error:", error.message);
+    res.status(500).json({
+      message: "Could not reset exam attempt."
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log("Grade 12 Exam Portal running on port " + PORT);
 });
