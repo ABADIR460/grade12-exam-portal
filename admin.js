@@ -69,7 +69,17 @@ async function loadStudents() {
     }
 
     allStudentRecords = students;
+const select = document.getElementById("resetStudentSelect");
 
+select.innerHTML = '<option value="">Select Student</option>';
+
+allStudentRecords.forEach(student => {
+  const option = document.createElement("option");
+  option.value = student.id;
+  option.textContent =
+    student.student_id + " - " + student.full_name;
+  select.appendChild(option);
+});
     document.getElementById("totalStudents").textContent =
       students.length;
 
