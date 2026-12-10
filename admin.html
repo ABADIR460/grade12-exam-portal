@@ -62,7 +62,33 @@
   <div class="card">
     <h2>Welcome Admin</h2>
     <button onclick="logout()">Logout</button>
-  </div>
+    </div>
+    <div class="card">
+  <h3>Dashboard Statistics</h3>
+
+  <p>Total Students:
+    <strong id="statsStudents">0</strong>
+  </p>
+
+  <p>Total Exams:
+    <strong id="statsExams">0</strong>
+  </p>
+
+  <p>Submitted Exams:
+    <strong id="statsAttempts">0</strong>
+  </p>
+
+  <p>Average Score:
+    <strong id="statsAverage">0%</strong>
+  </p>
+
+  <button onclick="loadDashboardStats()">
+    Refresh Statistics
+  </button>
+
+  <p id="statsMessage"></p>
+</div>
+  
 <div class="card">
   <h3>Student Management</h3>
 
