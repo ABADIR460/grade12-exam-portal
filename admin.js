@@ -1191,3 +1191,60 @@ async function resetExamAttempt() {
     message.textContent = error.message;
   }
 }
+async function loadDashboardStats() {
+  const message = document.getElementById("statsMessage");
+
+  message.textContent = "Loading statistics...";
+
+  try {
+    const headers = {
+      "Authorization": "Bearer " + adminToken
+    };
+
+    const [studentsResponse, examsResponse, resultsResponse] =
+      await Promise.all([
+        fetch(API + "/api/admin/students", { headers }),
+        fetch(API + "/api/admin/exams", { headers }),
+        fetch(API + "/api/admin/results", { headers })
+      ]);
+
+    const students = await studentsResponse.json();
+    const exams = await examsResponse.json();
+    const results = await resultsResponse.json();
+
+    if (!studentsResponse.ok ||
+        !examsResponse.ok ||
+        !resultsResponse.ok) {
+      throw new Error("Could not load dashboard statistics.");
+    }
+
+    const totalScore = results.reduce(
+      (sum, result) => sum + Number(result.score || 0), 0
+    );
+
+    const totalMarks = results.reduce(
+      (sum, result) => sum + Number(result.total_marks || 0), 0
+    );
+
+    const average = totalMarks > 0
+      ? (totalScore / totalMarks) * 100
+      : 0;
+
+    document.getElementById("statsStudents").textContent =
+      students.length;
+
+    document.getElementById("statsExams").textContent =
+      exams.length;
+
+    document.getElementById("statsAttempts").textContent =
+      results.length;
+
+    document.getElementById("statsAverage").textContent =
+      average.toFixed(2) + "%";
+
+    message.textContent = "Statistics updated successfully!";
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
