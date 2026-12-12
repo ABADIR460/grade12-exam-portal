@@ -1248,3 +1248,73 @@ async function loadDashboardStats() {
     message.textContent = error.message;
   }
 }
+
+async function loadTopStudents() {
+  const container = document.getElementById("topStudentsList");
+  container.textContent = "Loading ranking...";
+
+  try {
+    const response = await fetch(API + "/api/admin/results", {
+      headers: {
+        "Authorization": "Bearer " + adminToken
+      }
+    });
+
+    const results = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Could not load student results.");
+    }
+
+    const studentsMap = new Map();
+
+    results.forEach(result => {
+      const student = result.students;
+      if (!student) return;
+
+      const id = student.student_id;
+
+      if (!studentsMap.has(id)) {
+        studentsMap.set(id, {
+          id,
+          name: student.full_name,
+          score: 0,
+          total: 0
+        });
+      }
+
+      const record = studentsMap.get(id);
+      record.score += Number(result.score || 0);
+      record.total += Number(result.total_marks || 0);
+    });
+
+    const ranking = [...studentsMap.values()]
+      .map(student => ({
+        ...student,
+        average: student.total > 0
+          ? (student.score / student.total) * 100
+          : 0
+      }))
+      .sort((a, b) => b.average - a.average)
+      .slice(0, 10);
+
+    container.innerHTML = "";
+
+    if (ranking.length === 0) {
+      container.textContent = "No student results available.";
+      return;
+    }
+
+    ranking.forEach((student, index) => {
+      const item = document.createElement("p");
+
+      item.textContent =
+        `${index + 1}. ${student.name} (${student.id}) - ${student.average.toFixed(2)}%`;
+
+      container.appendChild(item);
+    });
+
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
