@@ -470,7 +470,7 @@ email.textContent =
       const date = document.createElement("p");
       date.textContent = "Submitted: " +
         new Date(result.submitted_at).toLocaleString();
-card.append(studentId, student, email, exam, score, date);
+card.append(studentId, student, email, subject, exam, score, date);
       list.appendChild(card);
     });
 
