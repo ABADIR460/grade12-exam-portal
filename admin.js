@@ -1318,3 +1318,60 @@ async function loadTopStudents() {
     container.textContent = error.message;
   }
 }
+
+async function loadSubjectPerformance() {
+  const container = document.getElementById("subjectPerformance");
+  container.textContent = "Loading subject performance...";
+
+  try {
+    const response = await fetch(API + "/api/admin/results", {
+      headers: {
+        "Authorization": "Bearer " + adminToken
+      }
+    });
+
+    const results = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Could not load subject performance.");
+    }
+
+    const subjects = {};
+
+    results.forEach(result => {
+      const subject =
+        result.exams?.course_name ||
+        result.exams?.title ||
+        "Unknown Subject";
+
+      if (!subjects[subject]) {
+        subjects[subject] = { score: 0, total: 0, count: 0 };
+      }
+
+      subjects[subject].score += Number(result.score || 0);
+      subjects[subject].total += Number(result.total_marks || 0);
+      subjects[subject].count++;
+    });
+
+    container.innerHTML = "";
+
+    Object.entries(subjects).forEach(([name, data]) => {
+      const average = data.total > 0
+        ? (data.score / data.total) * 100
+        : 0;
+
+      const item = document.createElement("p");
+      item.textContent =
+        `${name}: ${average.toFixed(2)}% (${data.count} submissions)`;
+
+      container.appendChild(item);
+    });
+
+    if (Object.keys(subjects).length === 0) {
+      container.textContent = "No results available yet.";
+    }
+
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
