@@ -423,6 +423,7 @@ document.getElementById("questionForm").addEventListener("submit", async functio
   }
 });
 
+
 async function loadResults() {
   const list = document.getElementById("resultsList");
   list.textContent = "Loading results...";
@@ -451,35 +452,43 @@ async function loadResults() {
       card.className = "card";
 
       const student = document.createElement("p");
-student.textContent =
-  "Student: " + (result.students?.full_name || result.student_id);
-const studentId = document.createElement("p");
-studentId.textContent =
-  "Student ID: " + result.students?.student_id;
-const email = document.createElement("p");
-email.textContent =
-  "Email: " + (result.students?.email || "Not available");
+      student.textContent =
+        "Student: " + (result.students?.full_name || "Unknown");
+
+      const studentId = document.createElement("p");
+      studentId.textContent =
+        "Student ID: " + (result.students?.student_id || "N/A");
+
+      const email = document.createElement("p");
+      email.textContent =
+        "Email: " + (result.students?.email || "Not available");
+
+      const subject = document.createElement("p");
+      subject.textContent =
+        "Subject: " + (result.exams?.course_name || "Not available");
 
       const exam = document.createElement("p");
-      exam.textContent = "Exam: " + (result.exams?.title || result.exam_id);
+      exam.textContent =
+        "Exam: " + (result.exams?.title || result.exam_id);
 
       const score = document.createElement("p");
       score.textContent =
         "Score: " + result.score + " / " + result.total_marks;
 
       const date = document.createElement("p");
-      date.textContent = "Submitted: " +
-        new Date(result.submitted_at).toLocaleString();
-card.append(studentId, student, email, subject, exam, score, date);
+      date.textContent =
+        "Submitted: " + new Date(result.submitted_at).toLocaleString();
+
+      card.append(
+        studentId, student, email, subject, exam, score, date
+      );
+
       list.appendChild(card);
     });
 
   } catch (error) {
     list.textContent = error.message;
   }
-}
-if (adminToken) {
-  showDashboard();
 }
 
 function parseCSVLine(line) {
