@@ -121,3 +121,83 @@ footer {
     font-size: 27px;
   }
 }
+
+/* Admin Student Report Card */
+.admin-report-card {
+  background: #ffffff;
+  border: 2px solid #263f78;
+  border-radius: 14px;
+  padding: 25px;
+  margin: 25px 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  color: #222;
+}
+
+.report-school,
+.report-title {
+  text-align: center;
+  color: #263f78;
+}
+
+.report-school {
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+
+.report-title {
+  font-size: 20px;
+  margin-bottom: 30px;
+}
+
+.report-student-info {
+  border: 1px solid #9aa8c0;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 20px 0;
+}
+
+.report-student-info h3 {
+  color: #263f78;
+}
+
+.report-results-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+}
+
+.report-results-table th,
+.report-results-table td {
+  border: 1px solid #9aa8c0;
+  padding: 12px;
+  text-align: left;
+}
+
+.report-results-table th {
+  background: #263f78;
+  color: white;
+}
+
+.admin-report-card h3 {
+  color: #263f78;
+}
+
+@media (max-width: 600px) {
+  .admin-report-card {
+    padding: 12px;
+  }
+
+  .report-school {
+    font-size: 21px;
+  }
+
+  .report-title {
+    font-size: 16px;
+  }
+
+  .report-results-table th,
+  .report-results-table td {
+    padding: 7px;
+    font-size: 13px;
+  }
+}
