@@ -423,7 +423,6 @@ document.getElementById("questionForm").addEventListener("submit", async functio
   }
 });
 
-
 async function loadResults() {
   const list = document.getElementById("resultsList");
   list.textContent = "Loading results...";
@@ -443,44 +442,130 @@ async function loadResults() {
 
     list.innerHTML = "";
 
-    const count = document.createElement("h3");
-    count.textContent = "Total Results: " + results.length;
-    list.appendChild(count);
+    if (!results.length) {
+      list.textContent = "No exam results available.";
+      return;
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Total Results: " + results.length;
+    list.appendChild(heading);
+
+    // Group results by student
+    const studentGroups = {};
 
     results.forEach(result => {
-      const card = document.createElement("div");
-      card.className = "card";
+      const studentKey = result.student_id;
 
-      const student = document.createElement("p");
-      student.textContent =
-        "Student: " + (result.students?.full_name || "Unknown");
+      if (!studentGroups[studentKey]) {
+        studentGroups[studentKey] = {
+          student: result.students || {},
+          results: []
+        };
+      }
+
+      studentGroups[studentKey].results.push(result);
+    });
+
+    // Create one report card per student
+    Object.values(studentGroups).forEach(group => {
+      const card = document.createElement("div");
+      card.className = "admin-report-card";
+
+      const school = document.createElement("h2");
+      school.textContent = "BURQA SECONDARY SCHOOL";
+      school.className = "report-school";
+
+      const title = document.createElement("h3");
+      title.textContent = "OFFICIAL STUDENT REPORT CARD";
+      title.className = "report-title";
+
+      const info = document.createElement("div");
+      info.className = "report-student-info";
+
+      const infoTitle = document.createElement("h3");
+      infoTitle.textContent = "Student Information";
 
       const studentId = document.createElement("p");
       studentId.textContent =
-        "Student ID: " + (result.students?.student_id || "N/A");
+        "Student ID: " + (group.student.student_id || "N/A");
+
+      const studentName = document.createElement("p");
+      studentName.textContent =
+        "Name: " + (group.student.full_name || "Unknown");
 
       const email = document.createElement("p");
       email.textContent =
-        "Email: " + (result.students?.email || "Not available");
+        "Email: " + (group.student.email || "Not available");
 
-      const subject = document.createElement("p");
-      subject.textContent =
-        "Subject: " + (result.exams?.course_name || "Not available");
+      info.append(infoTitle, studentId, studentName, email);
 
-      const exam = document.createElement("p");
-      exam.textContent =
-        "Exam: " + (result.exams?.title || result.exam_id);
+      const subjectHeading = document.createElement("h3");
+      subjectHeading.textContent = "Subject Results";
 
-      const score = document.createElement("p");
-      score.textContent =
-        "Score: " + result.score + " / " + result.total_marks;
+      const table = document.createElement("table");
+      table.className = "report-results-table";
 
-      const date = document.createElement("p");
-      date.textContent =
-        "Submitted: " + new Date(result.submitted_at).toLocaleString();
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      ["Subject", "Exam", "Score"].forEach(text => {
+        const th = document.createElement("th");
+        th.textContent = text;
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      let totalScore = 0;
+      let totalMarks = 0;
+
+      group.results.forEach(result => {
+        const row = document.createElement("tr");
+
+        const subjectCell = document.createElement("td");
+        subjectCell.textContent =
+          result.exams?.course_name || "Not available";
+
+        const examCell = document.createElement("td");
+        examCell.textContent =
+          result.exams?.title || "Exam";
+
+        const scoreCell = document.createElement("td");
+        scoreCell.textContent =
+          result.score + "/" + result.total_marks;
+
+        row.append(subjectCell, examCell, scoreCell);
+        tbody.appendChild(row);
+
+        totalScore += Number(result.score) || 0;
+        totalMarks += Number(result.total_marks) || 0;
+      });
+
+      table.appendChild(tbody);
+
+      const average = totalMarks > 0
+        ? ((totalScore / totalMarks) * 100).toFixed(2)
+        : "0.00";
+
+      const total = document.createElement("h3");
+      total.textContent =
+        "Total Score: " + totalScore + "/" + totalMarks;
+
+      const averageText = document.createElement("h3");
+      averageText.textContent = "Average: " + average + "%";
 
       card.append(
-        studentId, student, email, subject, exam, score, date
+        school,
+        title,
+        info,
+        subjectHeading,
+        table,
+        total,
+        averageText
       );
 
       list.appendChild(card);
@@ -490,6 +575,9 @@ async function loadResults() {
     list.textContent = error.message;
   }
 }
+
+
+
 
 function parseCSVLine(line) {
   const values = [];
