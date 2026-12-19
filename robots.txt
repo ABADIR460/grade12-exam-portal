@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://abadir460.github.io/grade12-exam-portal/sitemap.xml
